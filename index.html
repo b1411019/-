@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Master Quest - 衝刺 800 分</title>
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #4CAF50;
+            --danger: #FF5252;
+            --bg: #F0F2F5;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Header & Stats */
+        header {
+            width: 100%;
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            background: #f4f4f4;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .xp-bar-container {
+            width: 150px;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Game Area */
+        .game-container {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 600px;
+            margin-top: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .topic-badge {
+            background: #E3F2FD;
+            color: #1976D2;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: #F3F1FF;
+        }
+
+        .option-btn.correct {
+            border-color: var(--secondary);
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #FFF3E0;
+            border-left: 4px solid #FF9800;
+            border-radius: 4px;
+            display: none; /* Hidden by default */
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #5753CC;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Confetti Effect (Simple CSS implementation) */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall 2s linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">TOEIC Master 🎯</div>
+        <div class="stats-container">
+            <div class="stat-item">
+                <span>⭐ Level <span id="level">1</span></span>
+            </div>
+            <div class="stat-item">
+                <span>🏆 Score: <span id="score">0</span></span>
+            </div>
+        </div>
+    </header>
+    <div class="xp-bar-container">
+        <div class="xp-bar-fill" id="xpBar"></div>
+    </div>
+
+    <div class="game-container">
+        <span class="topic-badge" id="topicBadge">Business Meeting</span>
+        <div class="question-text" id="questionText">
+            Loading question...
+        </div>
+
+        <div class="options-grid" id="optionsContainer">
+            </div>
+
+        <div class="feedback-section" id="feedback">
+            <span class="feedback-title">解析：</span>
+            <span id="explanationText"></span>
+        </div>
+
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一題 Next Quest</button>
+    </div>
+
+    <script>
+        // 1. 資料結構：模擬 TOEIC Part 5 (單句填空)
+        // 為了達到800分，解析必須包含「文法點」和「單字辨析」
+        const questions = [
+            {
+                id: 1,
+                topic: "General Business",
+                question: "The CEO was very impressed ______ the marketing team's presentation.",
+                options: ["at", "with", "in", "on"],
+                correct: 1, // Index of 'with'
+                explanation: "片語 **be impressed with** 是固定用法，意為「對...印象深刻」。雖然有時會看到 by，但在 TOEIC 中 with 最為常見。At 通常用於感到驚訝(surprised at)。"
+            },
+            {
+                id: 2,
+                topic: "Personnel",
+                question: "Ms. Lee ask that the report ______ on her desk by Friday morning.",
+                options: ["be", "is", "was", "will be"],
+                correct: 0, // Index of 'be'
+                explanation: "這是**假設語氣 (Subjunctive Mood)** 的考點。表示建議、要求、命令的動詞 (suggest, ask, demand, order) 後接 that 子句時，動詞需用原形 (should 省略)。故選 **be**。"
+            },
+            {
+                id: 3,
+                topic: "Finance",
+                question: "Despite the budget cuts, we remain ______ about achieving our quarterly goals.",
+                options: ["optimize", "optimism", "optimistic", "optimistically"],
+                correct: 2,
+                explanation: "連綴動詞 **remain** 後面必須接形容詞來修飾主詞。Optimize 是動詞，Optimism 是名詞，Optimistically 是副詞。故選形容詞 **Optimistic**。"
+            }
+        ];
+
+        // 2. 遊戲狀態管理
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let currentXP = 0;
+        let level = 1;
+        const xpToLevelUp = 100;
+
+        // DOM 元素
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedback = document.getElementById('feedback');
+        const explanationText = document.getElementById('explanationText');
+        const nextBtn = document.getElementById('nextBtn');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const xpBar = document.getElementById('xpBar');
+        const topicBadge = document.getElementById('topicBadge');
+
+        // 3. 初始化遊戲
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // 重置 UI
+            feedback.style.display = 'none';
+            nextBtn.style.display = 'none';
+            optionsContainer.innerHTML = '';
+            
+            // 載入內容
+            topicBadge.textContent = currentQ.topic;
+            // 處理題目，將底線加上強調樣式
+            questionText.innerHTML = currentQ.question.replace('______', '<span style="border-bottom: 2px solid var(--primary); color: var(--primary);">______</span>');
+
+            // 建立選項按鈕
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.textContent = `(${String.fromCharCode(65 + index)}) ${opt}`; // (A) Option
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 4. 核心互動邏輯
+        function checkAnswer(selectedIndex, btnElement) {
+            const currentQ = questions[currentQuestionIndex];
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            // 鎖定所有按鈕防止重複點擊
+            allBtns.forEach(btn => btn.classList.add('disabled'));
+
+            if (selectedIndex === currentQ.correct) {
+                // 答對邏輯
+                btnElement.classList.add('correct');
+                score += 10;
+                addXP(50);
+                createConfetti(); // 視覺獎勵
+            } else {
+                // 答錯邏輯
+                btnElement.classList.add('wrong');
+                // 顯示正確答案
+                allBtns[currentQ.correct].classList.add('correct');
+            }
+
+            // 更新分數顯示
+            scoreDisplay.textContent = score;
+
+            // 顯示解析
+            explanationText.innerHTML = currentQ.explanation; // 支援 HTML 格式的解析 (Bold/Color)
+            feedback.style.display = 'block';
+            nextBtn.style.display = 'block';
+        }
+
+        // 5. 經驗值與升級系統
+        function addXP(amount) {
+            currentXP += amount;
+            if (currentXP >= xpToLevelUp) {
+                level++;
+                currentXP = currentXP - xpToLevelUp;
+                levelDisplay.textContent = level;
+                alert("🎉 Level Up! 你離 800 分更近一步了！");
+            }
+            // 更新進度條
+            const percentage = (currentXP / xpToLevelUp) * 100;
+            xpBar.style.width = `${percentage}%`;
+        }
+
+        // 6. 下一題
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                // 完成所有題目
+                showCompletionScreen();
+            }
+        }
+
+        function showCompletionScreen() {
+            document.querySelector('.game-container').innerHTML = `
+                <div style="text-align: center;">
+                    <h2>🎉 測驗完成！</h2>
+                    <p>你的總分是：${score}</p>
+                    <p>繼續保持，TOEIC 800 分就在眼前！</p>
+                    <button class="next-btn" onclick="location.reload()" style="display:inline-block;">再玩一次</button>
+                </div>
+            `;
+        }
+
+        // 簡單的慶祝特效
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // 啟動
+        loadQuestion();
+
+    </script>
+</body>
+</html>
